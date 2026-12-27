@@ -7,7 +7,7 @@ import { parseJsonc } from "./helpers/jsonc.js";
 test("tracked production config cannot be sanitized into a preview-only config", async () => {
   const config = await readFile(new URL("../wrangler.jsonc", import.meta.url), "utf8");
 
-  assert.match(config, /"name"\s*:\s*"plainword"/);
+  assert.match(config, /"name"\s*:\s*"klarsprak"/);
   assert.match(config, /"observability"\s*:\s*\{[\s\S]*?"enabled"\s*:\s*true/);
   assert.match(config, /"binding"\s*:\s*"DB"/);
   assert.match(config, /"pattern"\s*:\s*"__PUBLIC_HOST__"/);

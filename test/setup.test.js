@@ -49,7 +49,7 @@ function harness(t, { databases = [], env = {}, failCreate, failList, listStatus
       store.push(created);
       return reply(200, created);
     }
-    if (path === `/accounts/${ACCOUNT}/workers/scripts/plainword/settings` && workerBindings) {
+    if (path === `/accounts/${ACCOUNT}/workers/scripts/klarsprak/settings` && workerBindings) {
       return settingsStatus >= 400 ? reply(settingsStatus, null, [{ code: 1, message: "settings failed" }]) : reply(200, { bindings: workerBindings });
     }
     return reply(404, null, [{ code: 7003, message: "no route" }]);
@@ -226,7 +226,7 @@ test("with several accounts, the one holding the Worker is chosen, otherwise set
     const path = url.replace("https://api.cloudflare.com/client/v4", "");
     const ok = (result) => ({ ok: true, status: 200, json: async () => ({ success: true, result }) });
     if (path === "/accounts") return ok([{ id: other }, { id: ACCOUNT }]);
-    if (path.endsWith("/workers/scripts")) return ok(path.includes(holder) ? [{ id: "plainword" }] : []);
+    if (path.endsWith("/workers/scripts")) return ok(path.includes(holder) ? [{ id: "klarsprak" }] : []);
     if (path.includes("/d1/database?")) return ok([{ name: "plainword", uuid: UUID }]);
     throw new Error(`unexpected ${init.method} ${path}`);
   };
@@ -431,7 +431,7 @@ test("a preview database that another build created in the meantime is checked t
   const fetchImpl = async (url, init = {}) => {
     const ok = (result) => ({ ok: true, status: 200, json: async () => ({ success: true, result }) });
     if (init.method === "POST") return { ok: false, status: 400, json: async () => ({ success: false, errors: [{ code: 7502, message: "exists" }] }) };
-    if (url.includes("/workers/scripts/plainword/settings")) return ok({ bindings: [{ type: "d1", name: "DB", id: PREVIEW_UUID }] });
+    if (url.includes("/workers/scripts/klarsprak/settings")) return ok({ bindings: [{ type: "d1", name: "DB", id: PREVIEW_UUID }] });
     if (url.includes("/d1/database")) {
       lists++;
       const name = new URL(url).searchParams.get("name");
