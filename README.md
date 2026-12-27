@@ -1,4 +1,4 @@
-# Plainword
+# Klarspråk
 
 Ett svenskt uppslagsverk i enkel svenska som jämför hur ord används i vardagen och i myndighets- och juridiskt språk. Besökare kan föreslå nya ord, men inget publiceras innan en administratör har granskat det.
 
@@ -63,11 +63,11 @@ Gör detta en gång, före första driftsättningen:
 Och detta en gång, efter första driftsättningen. Varje kommando frågar efter värdet; hemligheterna ligger kvar vid senare driftsättningar:
 
 ```sh
-npx wrangler secret put ADMIN_TOKEN --name plainword
+npx wrangler secret put ADMIN_TOKEN --name klarsprak
 ```
 
 ```sh
-npx wrangler secret put TURNSTILE_SECRET --name plainword
+npx wrangler secret put TURNSTILE_SECRET --name klarsprak
 ```
 
 `ADMIN_TOKEN` är en lång slumpad sträng som du väljer själv och loggar in med på `/admin`. Lägg också `/admin` bakom Cloudflare Access.
@@ -96,9 +96,11 @@ Kör det sista kommandot igen när du vill driftsätta en nyare version. `tools/
 
 Cloudflare bygger och driftsätter varje push till `main` från ditt repo. Inget lagras i GitHub och inget kontospecifikt checkas in: `wrangler.jsonc` behåller sina `__NAME__`-platshållare. `tools/setup.mjs --workers-build` letar upp D1-databasen på namn, skapar den bara om den saknas, fyller i platshållarna i `build/` med `tools/render.mjs`, lägger till dokumentationen under `/docs` och kör väntande D1-migreringar. Workern behöver ingen cron-trigger, KV-namnrymd eller R2-bucket, så D1 är den enda resursen som skapas.
 
+Hade du Workern redan under namnet `plainword`: byt namn på den till `klarsprak` i Cloudflares kontrollpanel **före** nästa driftsättning. Annars skapas en ny Worker utan hemligheter.
+
 I Cloudflares kontrollpanel:
 
-1. Workers & Pages → Create → Import a repository och välj repot. Workern måste heta `plainword`. Finns Workern redan: öppna den och gå till Settings → Builds → Connect.
+1. Workers & Pages → Create → Import a repository och välj repot. Workern måste heta `klarsprak`. Finns Workern redan: öppna den och gå till Settings → Builds → Connect.
 2. Settings → Builds → Build configuration:
    - Build command: `npm ci`
    - Deploy command: `node tools/setup.mjs --workers-build && cd build && npx wrangler deploy`
@@ -108,7 +110,7 @@ I Cloudflares kontrollpanel:
 5. Settings → Builds → Branch control: Enable Preview Builds får vara på. Låt kommandot för grenar som inte är produktion stå kvar på standardvärdet `npx wrangler preview`: på en annan gren än `main` kör `npm ci` i byggkommandot `tools/setup.mjs --postinstall`, som renderar kopian och får wrangler att använda den. Sätter du kommandot till `node tools/setup.mjs --preview && npx wrangler preview --config build/wrangler.jsonc` gör det samma sak uttryckligen. Ett förhandsbygge behöver inga byggvariabler (förhandskopian får aldrig någon route, inte ens om `PUBLIC_HOST` är satt) och renderar samma kopia mot en egen databas, `plainword-preview` (skapas om den saknas och migreras; `D1_DATABASE_NAME` plus `-preview`), och rör aldrig produktionsdatabasen, och förhandsversionen serveras på en förhandsadress (`preview_urls` är på i `wrangler.jsonc`). Produktionskommandot vägrar köra när Workers Builds anger en annan gren än `main`, eller inte anger någon, så ett förhandsbygge med fel kommando stannar innan det rör något; skriptet förutsätter att produktionsgrenen är `main`.
 
    Tre saker att veta innan förhandsbyggen slås på. För det första kör Workers Builds den byggda grenens egen kod med byggtoken (Workers Scripts: Edit, D1: Edit), så den som kan pusha en gren till repot kan köra kommandon med den token; spärrarna ovan skyddar mot fel kommando, inte mot en gren där `tools/setup.mjs` har ändrats. Begränsa push-åtkomsten till personer du litar på, eller låt förhandsbyggen vara av. För det andra delar alla förhandsversioner den enda databasen `plainword-preview`, så förhandsversioner av olika grenar ser varandras data; den är skild från produktionen, som ett förhandsbygge aldrig rör. För det tredje håller `wrangler.jsonc` båda `workers.dev`-adresserna på (`workers_dev` för produktion, `preview_urls` för förhandsversioner), eftersom varje driftsättning av produktion sätter båda till det som står i filen och gör om en annan inställning som gjorts i kontrollpanelen. Båda adresserna är publika tills Cloudflare Access skyddar dem, och produktionsadressen serverar produktionsdatabasen utan den egna domänens zonregler. Skydda dem med Cloudflare Access innan en ändring som slår på dem mergas (för en ny Worker direkt efter första driftsättningen): för alla Workers, för den här Workern ("All traffic" eller "Previews only"), eller per värdnamn, under Workerns Access-flik. En policy på Worker-nivå för all trafik lägger även den egna domänen bakom en inloggning. Varje Access-applikation signerar sina tokens med sin egen audience-tagg, och den mest specifika applikationen som matchar ett värdnamn gäller (värdnamn, sedan Worker, sedan konto), så lista taggen för varje applikation som täcker någon av adresserna i `CF_ACCESS_AUD`, åtskilda med kommatecken; annars avvisas inloggning till `/admin` via Access på den adressen. En förhandsversion ärver inte produktionens hemligheter: sätt de som behövs med `npx wrangler preview secret put`. Turnstile-formulär fungerar inte på `workers.dev`-adresserna, eftersom `TURNSTILE_HOSTNAMES` listar de egna värdnamnen.
-6. En gång efter första driftsättningen: sätt Worker-hemligheterna (se ovan), `npx wrangler secret put ADMIN_TOKEN --name plainword` och `TURNSTILE_SECRET`. De tas aldrig bort av en driftsättning.
+6. En gång efter första driftsättningen: sätt Worker-hemligheterna (se ovan), `npx wrangler secret put ADMIN_TOKEN --name klarsprak` och `TURNSTILE_SECRET`. De tas aldrig bort av en driftsättning.
 
 **Från noll till en körande sajt, med kommandon.** Nästan allt går att göra från en terminal; två steg går inte. De två stegen är att ge Cloudflares GitHub-app tillgång till repot (en gång per Cloudflare-konto, i dashboarden: Workers & Pages → Create → Import a repository, välj repot och sluta före sista knappen) och att skapa API-tokens (en token kan inte skapa sig själv). När det är gjort och repot är klonat, exportera `CLOUDFLARE_API_TOKEN` och `CLOUDFLARE_ACCOUNT_ID` (token behöver Workers Scripts: Edit, D1: Edit, Workers CI: Edit och Zone: Workers Routes: Edit). `tools/deploy.sh` skapar inte databasen, så skapa den först och lägg dess ID i värdefilen; Turnstile-widgeten skapas i dashboarden, som i stegen ovan:
 
@@ -120,7 +122,7 @@ npx wrangler d1 create plainword
 cp cloudflare.example.env .cloudflare.env
 ```
 
-Fyll i `.cloudflare.env` med databas-ID:t som det första kommandot skrev ut och dina andra värden, och driftsätt sedan en gång. Det skapar Workern `plainword`, tillämpar migreringarna och laddar upp koden:
+Fyll i `.cloudflare.env` med databas-ID:t som det första kommandot skrev ut och dina andra värden, och driftsätt sedan en gång. Det skapar Workern `klarsprak`, tillämpar migreringarna och laddar upp koden:
 
 ```sh
 sh tools/deploy.sh .cloudflare.env
@@ -129,11 +131,11 @@ sh tools/deploy.sh .cloudflare.env
 När byggkonfigurationen nedan är på plats slår Workers Builds upp databasen via namn och `D1_DATABASE_ID` behövs inte längre. Därefter hemligheterna:
 
 ```sh
-npx wrangler secret put ADMIN_TOKEN --name plainword
+npx wrangler secret put ADMIN_TOKEN --name klarsprak
 ```
 
 ```sh
-npx wrangler secret put TURNSTILE_SECRET --name plainword
+npx wrangler secret put TURNSTILE_SECRET --name klarsprak
 ```
 
 Sedan byggkonfigurationen, som Wrangler saknar kommando för men Cloudflares API har. ID:na kommer från GitHub (`gh api repos/OWNER/REPO --jq '.id'` och `--jq '.owner.id'`) och från Cloudflare (`curl` mot `/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts`, fältet `tag` hos Workern). Anropen är `PUT /accounts/$CLOUDFLARE_ACCOUNT_ID/builds/repos/connections` (repokoppling), `POST .../builds/tokens` (byggtoken, från en användartoken skapad i dashboarden), `POST .../builds/triggers` (bygg- och driftsättningskommandona och grenen `main` från listan ovan) och `PATCH .../builds/triggers/{trigger_uuid}/environment_variables` (byggvariablerna). Förfrågningarnas innehåll finns i Cloudflares API-referens under Workers Builds. De här anropen har inte körts mot ett riktigt konto i repots tester; stegen i dashboarden ovan är den testade vägen.

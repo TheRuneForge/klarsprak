@@ -1,4 +1,4 @@
-// Wrangler configuration for the plainword Worker (production and Worker Previews).
+// Wrangler configuration for the klarsprak Worker (production and Worker Previews).
 //
 // This file is the source of truth: every production deploy (wrangler deploy) and every Preview
 // (wrangler preview) applies it, and overwrites what was changed by hand in the dashboard.
@@ -11,18 +11,18 @@
 // #observability or #d1-databases, to go straight to that section.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "plainword",
+  "name": "klarsprak",
   "main": "src/index.js",
   // Runtime behaviour this code was written against. Anchor: #inheritable-keys.
   // https://developers.cloudflare.com/workers/configuration/compatibility-dates/
   "compatibility_date": "2026-03-01",
 
-  // Production workers.dev address (plainword.<subdomain>.workers.dev). On, so that a deploy does
+  // Production workers.dev address (klarsprak.<subdomain>.workers.dev). On, so that a deploy does
   // not switch it off: a deploy sets the address to this value, whatever the dashboard says.
   // Result: the address answers. It is public until Cloudflare Access protects it (see README).
   // https://developers.cloudflare.com/workers/configuration/routing/workers-dev/#manage-access-to-workersdev
   "workers_dev": true,
-  // Preview addresses (<preview>-plainword.<subdomain>.workers.dev). Worker Previews are served
+  // Preview addresses (<preview>-klarsprak.<subdomain>.workers.dev). Worker Previews are served
   // here, and Workers Builds reports their status on pull requests. On for the same reason.
   // Result: every Preview gets an address. It is public until Cloudflare Access protects it.
   // https://developers.cloudflare.com/workers/previews/custom-domains/#enable-workersdev-preview-urls

@@ -26,11 +26,12 @@ test("the entrypoint refuses values that the env file would change", () => {
     assert.equal(check(token), 1, JSON.stringify(token));
 });
 
-// import-settings.sh med /data flyttad till en tillfällig katalog.
+// import-settings.sh med /data flyttad till en tillfällig katalog, som skriptet körs i.
 const importSettings = (dir, command = "") =>
-  spawnSync("sh", ["-euc", `${read("docker/import-settings.sh").replaceAll("/data/", `${dir}/`)}\n${command}`], {
+  spawnSync("sh", ["-euc", `${read("docker/import-settings.sh").replaceAll("/data/", "./")}\n${command}`], {
+    cwd: dir,
     encoding: "utf8",
-    env: { PATH: process.env.PATH },
+    env: { PATH: process.env.PATH, TMPDIR: tmpdir() },
   });
 const inDir = (run) => {
   const dir = mkdtempSync(join(tmpdir(), "import-"));

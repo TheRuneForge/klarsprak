@@ -1,7 +1,7 @@
 [project]
-site_name = "Plainword"
+site_name = "Klarspråk"
 site_description = "Ett svenskt uppslagsverk som jämför hur ord används i vardagen och i myndighets- och juridiskt språk."
-repo_url = "https://github.com/TheRuneForge/plainword"
+repo_url = "https://github.com/TheRuneForge/klarsprak"
 docs_dir = "site-docs"
 nav = [
   { "Start" = "index.md" },

@@ -36,7 +36,7 @@ import { domainToASCII, pathToFileURL, fileURLToPath } from "node:url";
 // conversion, at most 253 characters, labels of at most 63.
 const ALIAS_AS_ASCII = /^(?=.{1,253}$)[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)*$/;
 
-const WORKER = "plainword"; // the "name" in wrangler.jsonc
+const WORKER = "klarsprak"; // the "name" in wrangler.jsonc
 const PRODUCTION_BRANCH = "main";
 const API = "https://api.cloudflare.com/client/v4";
 const HOST = /^(?=.{1,253}$)([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i;

@@ -14,6 +14,10 @@ const TOKEN = "tok_abcdefghijklmnopqrstuvwxyz0123456789";
 const ACCOUNT = "a".repeat(32);
 const UUID = "11111111-2222-3333-4444-555555555555";
 
+// The renderer only writes below the temp directory it sees, so it gets the same one as this test.
+const runNode = (command, args, options) =>
+  spawnSync(command, args, { ...options, env: { ...options.env, TMPDIR: tmpdir(), TEMP: tmpdir() }, encoding: "utf8" });
+
 function harness(t, { databases = [], env = {}, failCreate, failList, listStatus = 200, migrationStatus = 0, wranglerOutput = "", workerBindings, settingsStatus = 200, pythonStatus = 0 } = {}) {
   const outDir = mkdtempSync(join(tmpdir(), "setup-test-"));
   // The Wrangler redirect goes to a directory of its own, never into the working copy.
@@ -49,13 +53,13 @@ function harness(t, { databases = [], env = {}, failCreate, failList, listStatus
       store.push(created);
       return reply(200, created);
     }
-    if (path === `/accounts/${ACCOUNT}/workers/scripts/plainword/settings` && workerBindings) {
+    if (path === `/accounts/${ACCOUNT}/workers/scripts/klarsprak/settings` && workerBindings) {
       return settingsStatus >= 400 ? reply(settingsStatus, null, [{ code: 1, message: "settings failed" }]) : reply(200, { bindings: workerBindings });
     }
     return reply(404, null, [{ code: 7003, message: "no route" }]);
   };
   const run = (command, args, options) => {
-    if (command === "node") return spawnSync(command, args, { ...options, encoding: "utf8" });
+    if (command === "node") return runNode(command, args, options);
     calls.push({ command, args, cwd: options.cwd, env: options.env });
     if (command === "python3") return { status: pythonStatus, stdout: "", stderr: "" };
     if (args.includes("migrations")) return { status: migrationStatus, stdout: wranglerOutput, stderr: "" };
@@ -197,7 +201,7 @@ test("a failed create that another build won is recovered by looking the databas
     real.lists = (real.lists ?? 0) + 1;
     return ok(real.lists === 1 ? [] : [{ name: "plainword", uuid: UUID }]);
   };
-  await setup({ argv: ["--workers-build"], env: { CLOUDFLARE_API_TOKEN: TOKEN, CLOUDFLARE_ACCOUNT_ID: ACCOUNT, PUBLIC_HOST: "terms.example.com", SKIP_DOCS: "1", PATH: process.env.PATH }, fetch: real, run: (c, a, o) => (c === "node" ? spawnSync(c, a, { ...o, encoding: "utf8" }) : { status: 0, stdout: "", stderr: "" }), say() {}, root, outDir });
+  await setup({ argv: ["--workers-build"], env: { CLOUDFLARE_API_TOKEN: TOKEN, CLOUDFLARE_ACCOUNT_ID: ACCOUNT, PUBLIC_HOST: "terms.example.com", SKIP_DOCS: "1", PATH: process.env.PATH }, fetch: real, run: (c, a, o) => (c === "node" ? runNode(c, a, o) : { status: 0, stdout: "", stderr: "" }), say() {}, root, outDir });
   assert.equal(real.lists, 2);
   assert.match(readFileSync(join(outDir, "wrangler.jsonc"), "utf8"), new RegExp(UUID));
   // When the database still cannot be found, the creation error is what is reported.
@@ -226,7 +230,7 @@ test("with several accounts, the one holding the Worker is chosen, otherwise set
     const path = url.replace("https://api.cloudflare.com/client/v4", "");
     const ok = (result) => ({ ok: true, status: 200, json: async () => ({ success: true, result }) });
     if (path === "/accounts") return ok([{ id: other }, { id: ACCOUNT }]);
-    if (path.endsWith("/workers/scripts")) return ok(path.includes(holder) ? [{ id: "plainword" }] : []);
+    if (path.endsWith("/workers/scripts")) return ok(path.includes(holder) ? [{ id: "klarsprak" }] : []);
     if (path.includes("/d1/database?")) return ok([{ name: "plainword", uuid: UUID }]);
     throw new Error(`unexpected ${init.method} ${path}`);
   };
@@ -431,7 +435,7 @@ test("a preview database that another build created in the meantime is checked t
   const fetchImpl = async (url, init = {}) => {
     const ok = (result) => ({ ok: true, status: 200, json: async () => ({ success: true, result }) });
     if (init.method === "POST") return { ok: false, status: 400, json: async () => ({ success: false, errors: [{ code: 7502, message: "exists" }] }) };
-    if (url.includes("/workers/scripts/plainword/settings")) return ok({ bindings: [{ type: "d1", name: "DB", id: PREVIEW_UUID }] });
+    if (url.includes("/workers/scripts/klarsprak/settings")) return ok({ bindings: [{ type: "d1", name: "DB", id: PREVIEW_UUID }] });
     if (url.includes("/d1/database")) {
       lists++;
       const name = new URL(url).searchParams.get("name");
@@ -441,7 +445,7 @@ test("a preview database that another build created in the meantime is checked t
   };
   const calls = [];
   await assert.rejects(
-    setup({ argv: ["--preview"], env: { CLOUDFLARE_API_TOKEN: TOKEN, CLOUDFLARE_ACCOUNT_ID: ACCOUNT, PUBLIC_HOST: "terms.example.com", SKIP_DOCS: "1", PATH: process.env.PATH }, fetch: fetchImpl, run: (c, a, o) => (c === "node" ? spawnSync(c, a, { ...o, encoding: "utf8" }) : (calls.push(a), { status: 0, stdout: "", stderr: "" })), say() {}, root, outDir: h.outDir }),
+    setup({ argv: ["--preview"], env: { CLOUDFLARE_API_TOKEN: TOKEN, CLOUDFLARE_ACCOUNT_ID: ACCOUNT, PUBLIC_HOST: "terms.example.com", SKIP_DOCS: "1", PATH: process.env.PATH }, fetch: fetchImpl, run: (c, a, o) => (c === "node" ? runNode(c, a, o) : (calls.push(a), { status: 0, stdout: "", stderr: "" })), say() {}, root, outDir: h.outDir }),
     /is the production database/,
   );
   assert.deepEqual(calls, [], "nothing was migrated");
