@@ -96,6 +96,8 @@ Kör det sista kommandot igen när du vill driftsätta en nyare version. `tools/
 
 Cloudflare bygger och driftsätter varje push till `main` från ditt repo. Inget lagras i GitHub och inget kontospecifikt checkas in: `wrangler.jsonc` behåller sina `__NAME__`-platshållare. `tools/setup.mjs --workers-build` letar upp D1-databasen på namn, skapar den bara om den saknas, fyller i platshållarna i `build/` med `tools/render.mjs`, lägger till dokumentationen under `/docs` och kör väntande D1-migreringar. Workern behöver ingen cron-trigger, KV-namnrymd eller R2-bucket, så D1 är den enda resursen som skapas.
 
+Hade du Workern redan under namnet `plainword`: byt namn på den till `klarsprak` i Cloudflares kontrollpanel **före** nästa driftsättning. Annars skapas en ny Worker utan hemligheter.
+
 I Cloudflares kontrollpanel:
 
 1. Workers & Pages → Create → Import a repository och välj repot. Workern måste heta `klarsprak`. Finns Workern redan: öppna den och gå till Settings → Builds → Connect.
