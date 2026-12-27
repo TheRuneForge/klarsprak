@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { basename, join, resolve } from "node:path";
 import test from "node:test";
 
 const root = resolve(import.meta.dirname, "..");
@@ -183,6 +183,29 @@ const renderIn = (repo, ...args) =>
     cwd: repo,
     encoding: "utf8",
   });
+
+test("a linked temp directory does not open the source directories as output", () => {
+  const repo = scaffoldRepo();
+  const dir = tempDir();
+  try {
+    // The temp directory the renderer sees is a link to the one holding the repository, as /tmp is on macOS.
+    const link = join(dir, "link");
+    symlinkSync(tmpdir(), link, "junction");
+    for (const target of [".", "src", "src/foo"]) {
+      const result = spawnSync("node", ["tools/render.mjs", "cloudflare.example.env", join(link, basename(repo), target)], {
+        cwd: repo,
+        encoding: "utf8",
+        env: { ...process.env, TMPDIR: link, TEMP: link },
+      });
+      assert.notEqual(result.status, 0, `${target} should be refused`);
+    }
+    assert.equal(existsSync(join(repo, "src", "a.txt")), true);
+    assert.equal(existsSync(join(repo, "src", "foo")), false);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    rmSync(repo, { recursive: true, force: true });
+  }
+});
 
 test("a repository below the temp directory may only render into its generated directories", () => {
   const repo = scaffoldRepo();
@@ -382,6 +405,9 @@ const renderWithAlias = (out, alias) =>
     encoding: "utf8",
     env: {
       PATH: process.env.PATH,
+      // The renderer must see the same temp directory as this test (TMPDIR, or TEMP on Windows).
+      TMPDIR: tmpdir(),
+      TEMP: tmpdir(),
       ...Object.fromEntries(
         [...readFileSync(join(root, "cloudflare.example.env"), "utf8").matchAll(/^([A-Z][A-Z0-9_]*)=(.*)$/gm)].map((m) => [m[1], m[2]]),
       ),

@@ -27,6 +27,7 @@ import {
   ftruncateSync,
   openSync,
   readFileSync,
+  existsSync,
   realpathSync,
   readdirSync,
   statSync,
@@ -34,7 +35,7 @@ import {
   symlinkSync,
   writeSync,
 } from "node:fs";
-import { dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
+import { basename, dirname, extname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { tmpdir } from "node:os";
 import { domainToASCII, fileURLToPath } from "node:url";
 
@@ -167,13 +168,17 @@ const isWithin = (parent, candidate) => {
   const rel = relative(parent, candidate);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 };
-if (isWithin(out, source))
+// The output path with links in its existing part resolved. A linked temp directory or checkout must not
+// hide that the output lies in the repository, so both forms are checked.
+const canonical = (path) => (existsSync(path) ? realpathSync(path) : join(canonical(dirname(path)), basename(path)));
+const target = canonical(out);
+if (isWithin(out, source) || isWithin(target, source))
   throw new Error("Output path cannot be the source directory or one of its parent directories.");
 
 // Inside the repository only the generated directories may be used, whatever
 // root matched (the repository itself may lie below the temp directory).
-if (isWithin(source, out)) {
-  const outputRelative = relative(source, out);
+if (isWithin(source, out) || isWithin(source, target)) {
+  const outputRelative = relative(source, isWithin(source, target) ? target : out);
   if (!GENERATED.includes(outputRelative.split(sep)[0]))
     throw new Error("An output directory inside the repository must be a dedicated generated directory.");
   try {
