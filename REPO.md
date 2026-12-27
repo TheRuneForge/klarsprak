@@ -87,7 +87,7 @@ CI installerar nodejs och npm respektive python3, python3-venv och nodejs från 
 
 - release-please (`release-type: node`, paket `plainword`) uppdaterar `package.json`, manifestet och `CHANGELOG.md`. Redigera inte `CHANGELOG.md` för hand.
 - `feat:` ger minor, `fix:` ger patch och `!` eller en `BREAKING CHANGE:`-fotnot ger major. Andra typer är `docs`, `test`, `refactor`, `ci` och `chore`.
-- Renovate (`.github/renovate.json`) håller GitHub Actions, npm, Docker, Docker Compose och pip uppdaterade. Actions-uppdateringar mergas inte automatiskt, eftersom `actions.lock` måste uppdateras med dem.
+- Renovate (`.github/renovate.json`) håller GitHub Actions, npm, Docker, Docker Compose och pip uppdaterade. Actions-uppdateringar mergas inte automatiskt, eftersom `actions.lock` måste uppdateras med dem. Säkerhetsuppdateringar öppnas av både Renovate och Dependabot security updates.
 - `.github/workflows/actions.lock` skapas av `gh actions-lock` och redigeras inte för hand.
 
 ## Fynd till issues
