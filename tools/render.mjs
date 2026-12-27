@@ -168,17 +168,36 @@ const isWithin = (parent, candidate) => {
   const rel = relative(parent, candidate);
   return rel === "" || (rel !== ".." && !rel.startsWith(`..${sep}`) && !isAbsolute(rel));
 };
-// The output path with links in its existing part resolved. A linked temp directory or checkout must not
-// hide that the output lies in the repository, so both forms are checked.
+// The guards below compare directories by identity (device and inode), not by spelling: a linked temp
+// directory, or another letter case on a case-insensitive file system, must not hide that a path lies in the
+// repository or the output. within() returns the path below parent ("" for parent itself), or null.
 const canonical = (path) => (existsSync(path) ? realpathSync(path) : join(canonical(dirname(path)), basename(path)));
-const target = canonical(out);
-if (isWithin(out, source) || isWithin(target, source))
+const identity = (path) => {
+  const info = statSync(path, { bigint: true, throwIfNoEntry: false });
+  return info && `${info.dev}:${info.ino}`;
+};
+function within(parent, candidate) {
+  const wanted = identity(parent);
+  let dir = canonical(candidate);
+  // Nothing on disk to compare with yet: the spelling is all there is.
+  if (!wanted) return isWithin(canonical(parent), dir) ? relative(canonical(parent), dir) : null;
+  const below = [];
+  while (identity(dir) !== wanted) {
+    if (dirname(dir) === dir) return null;
+    below.unshift(basename(dir));
+    dir = dirname(dir);
+  }
+  return below.join(sep);
+}
+const contains = (parent, candidate) => within(parent, candidate) !== null;
+if (contains(out, source))
   throw new Error("Output path cannot be the source directory or one of its parent directories.");
 
 // Inside the repository only the generated directories may be used, whatever
 // root matched (the repository itself may lie below the temp directory).
-if (isWithin(source, out) || isWithin(source, target)) {
-  const outputRelative = relative(source, isWithin(source, target) ? target : out);
+const inSource = within(source, out);
+if (isWithin(source, out) || inSource !== null) {
+  const outputRelative = inSource ?? relative(source, out);
   if (!GENERATED.includes(outputRelative.split(sep)[0]))
     throw new Error("An output directory inside the repository must be a dedicated generated directory.");
   try {
@@ -216,7 +235,7 @@ if (overlayArg) {
   // The overlay is copied into the output, so it must not be the repository (that
   // would copy .git and .dev.vars), contain the output, or lie inside the output
   // (which is emptied first).
-  if (isWithin(checked, source) || isWithin(checked, out) || isWithin(out, checked))
+  if (contains(checked, source) || contains(checked, out) || contains(out, checked))
     throw new Error("The overlay directory cannot contain or lie inside the repository or the output.");
   let overlayInfo;
   try {

@@ -191,14 +191,21 @@ test("a linked temp directory does not open the source directories as output", (
     // The temp directory the renderer sees is a link to the one holding the repository, as /tmp is on macOS.
     const link = join(dir, "link");
     symlinkSync(tmpdir(), link, "junction");
-    for (const target of [".", "src", "src/foo"]) {
-      const result = spawnSync("node", ["tools/render.mjs", "cloudflare.example.env", join(link, basename(repo), target)], {
+    const render = (...paths) =>
+      spawnSync("node", ["tools/render.mjs", "cloudflare.example.env", ...paths], {
         cwd: repo,
         encoding: "utf8",
         env: { ...process.env, TMPDIR: link, TEMP: link },
       });
+    const linked = join(link, basename(repo));
+    for (const target of [".", "src", "src/foo"]) {
+      const result = render(join(linked, target));
       assert.notEqual(result.status, 0, `${target} should be refused`);
+      assert.match(result.stderr, /source directory|inside the repository/, `${target} should be refused by the guard`);
     }
+    const overlay = render(join(linked, "build", "site"), linked);
+    assert.notEqual(overlay.status, 0, "the repository as overlay should be refused");
+    assert.match(overlay.stderr, /cannot contain or lie inside/);
     assert.equal(existsSync(join(repo, "src", "a.txt")), true);
     assert.equal(existsSync(join(repo, "src", "foo")), false);
   } finally {
@@ -365,7 +372,7 @@ function withLinkedTempDir(run) {
     const real = join(dir, "real");
     mkdirSync(real, { mode: 0o700 });
     const link = join(dir, "link");
-    symlinkSync(real, link);
+    symlinkSync(real, link, "junction");
     return run({ link, real });
   } finally {
     rmSync(dir, { recursive: true, force: true });
@@ -375,7 +382,7 @@ const renderWithTmpdir = (tmp, valuesFile, out) =>
   spawnSync("node", ["tools/render.mjs", valuesFile, out], {
     cwd: root,
     encoding: "utf8",
-    env: { ...process.env, TMPDIR: tmp },
+    env: { ...process.env, TMPDIR: tmp, TEMP: tmp },
   });
 
 test("a values file in a temp directory that is a symbolic link is accepted", () => {

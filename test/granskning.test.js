@@ -31,7 +31,7 @@ const importSettings = (dir, command = "") =>
   spawnSync("sh", ["-euc", `${read("docker/import-settings.sh").replaceAll("/data/", "./")}\n${command}`], {
     cwd: dir,
     encoding: "utf8",
-    env: { PATH: process.env.PATH },
+    env: { PATH: process.env.PATH, TMPDIR: tmpdir() },
   });
 const inDir = (run) => {
   const dir = mkdtempSync(join(tmpdir(), "import-"));
