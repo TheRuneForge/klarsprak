@@ -1,4 +1,4 @@
-# Plainword
+# Klarspråk
 
 Ett svenskt uppslagsverk i enkel svenska som jämför hur ord används i vardagen och i myndighets- och juridiskt språk. Besökare kan föreslå nya ord, men inget publiceras innan en administratör har granskat det.
 

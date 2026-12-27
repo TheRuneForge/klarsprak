@@ -25,7 +25,7 @@ const docsSite = (...args) => spawnSync("node", ["tools/docs-site.mjs", ...args]
 test("the documentation is in Swedish, without a second language copy", () => {
   assert.ok(!existsSync(join(root, "docs/sv")), "docs/sv is the old place of the Swedish copy");
   assert.ok(!existsSync(join(root, "docs/eng")), "docs/eng is the old place of the English copy");
-  assert.match(read("README.md"), /^# Plainword\n\nEtt svenskt uppslagsverk/);
+  assert.match(read("README.md"), /^# Klarspråk\n\nEtt svenskt uppslagsverk/);
   assert.match(read("README.md"), /## Kontinuerlig integration/);
   assert.match(read("README.md"), /Node\.js 22 eller senare/);
 });
@@ -51,7 +51,7 @@ test("the wiki is Swedish and keeps the sponsor images", () => {
     const sponsorRefs = [...wiki("Home.md").matchAll(/(?:src|srcset)="([^"]*sponsors\/[^"]+)"/g)];
     assert.ok(sponsorRefs.length >= 12, "wiki Home page must retain every sponsor image reference");
     for (const [, ref] of sponsorRefs) {
-      assert.match(ref, /^https:\/\/github\.com\/TheRuneForge\/plainword\/blob\/main\/docs\/assets\/sponsors\//,
+      assert.match(ref, /^https:\/\/github\.com\/TheRuneForge\/klarsprak\/blob\/main\/docs\/assets\/sponsors\//,
         `wiki sponsor image must use a repository URL: ${ref}`);
     }
   });

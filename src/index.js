@@ -61,7 +61,7 @@ export function seoForPath(pathname) {
       robots: INDEX_ROBOTS,
       canonical: "https://__PUBLIC_HOST__/varfor",
       description:
-        "Läs om Plainwords metod, syfte och kvalitetskrav för jämförelser mellan allmänspråk och offentlig användning.",
+        "Läs om Klarspråks metod, syfte och kvalitetskrav för jämförelser mellan allmänspråk och offentlig användning.",
     };
   }
   if (pathname === "/robots.txt" || pathname === "/sitemap.xml") return null;

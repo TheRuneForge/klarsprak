@@ -4,7 +4,7 @@ Fakta, struktur och lokala kommandon för repositoryt. Agentregler finns i `AGEN
 
 ## Om repositoryt
 
-Plainword är en svensk referens för klarspråk som jämför vardaglig och officiell eller juridisk användning av ord. Applikationen är en Cloudflare Worker med D1; den kan köras i Docker eller på Cloudflare.
+Klarspråk är en svensk referens för klarspråk som jämför vardaglig och officiell eller juridisk användning av ord. Applikationen är en Cloudflare Worker med D1; den kan köras i Docker eller på Cloudflare.
 
 - Språk och runtime: JavaScript, Node.js ESM, Cloudflare Workers.
 - Paket: `plainword`; `package-lock.json` är incheckad.

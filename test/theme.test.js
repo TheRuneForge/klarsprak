@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 
 const asset = (name) => readFileSync(new URL("../public/" + name, import.meta.url), "utf8");
 
-test("Plainword exposes the Legacy theme and shared alternatives", () => {
+test("Klarspråk exposes the Legacy theme and shared alternatives", () => {
   const css = asset("theme.css");
   const js = asset("theme.js");
 

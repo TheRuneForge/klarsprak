@@ -13,7 +13,7 @@ test("public content routes are indexable with canonical URLs", () => {
     robots: "index, follow, max-image-preview:large",
     canonical: "https://__PUBLIC_HOST__/varfor",
     description:
-      "Läs om Plainwords metod, syfte och kvalitetskrav för jämförelser mellan allmänspråk och offentlig användning.",
+      "Läs om Klarspråks metod, syfte och kvalitetskrav för jämförelser mellan allmänspråk och offentlig användning.",
   });
 });
 
