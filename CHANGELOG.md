@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/TheRuneForge/klarsprak/compare/plainword-v1.3.2...plainword-v1.4.0) (2026-12-27)
+
+
+### Features
+
+* visa namnet Klarspråk ([#177](https://github.com/TheRuneForge/klarsprak/issues/177)) ([a474e26](https://github.com/TheRuneForge/klarsprak/commit/a474e260b7fc011090f2057b47233892ebd09334))
+
 ## [1.3.2](https://github.com/TheRuneForge/plainword/compare/plainword-v1.3.1...plainword-v1.3.2) (2026-12-24)
 
 
