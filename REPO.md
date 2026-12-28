@@ -27,7 +27,7 @@ Klarspråk är en svensk ordreferens som jämför vardaglig och officiell eller 
 | `docs/`, `zensical.toml` | Dokumentationskällor och konfiguration. |
 | `site-docs/` | Genereras av `node tools/docs-site.mjs`. Inte incheckad. |
 | `requirements-docs.txt` | Låsta dokumentationsberoenden. |
-| `.github/` | CI, dokumentation, release-please och Actions Lock. |
+| `.github/` | CI, CodeQL, dokumentation, CODEOWNERS och Actions Lock. |
 
 ## Lokala kontroller
 
@@ -51,19 +51,27 @@ python3 -m venv .venv-docs
 
 `site/`, `site-docs/`, `.venv-docs/` och lokala miljöfiler är genererade eller lokala artefakter och checkas inte in.
 
-### Nya tystningsdirektiv
-
-CI stoppar nya direktiv som tystar skannrar eller lintare i en PR (`.github/workflows/no-suppressions.yml`). Samma kontroll lokalt mot `origin/main` (ingen träff betyder godkänt):
+Workflow-filerna (Zizmor):
 
 ```sh
-P=$(sed -n "s/.*grep -Ei '\(.*\)' <<<.*/\1/p" .github/workflows/no-suppressions.yml)
+python3 -m venv /tmp/zizmor
+/tmp/zizmor/bin/pip install --require-hashes -r .github/requirements-zizmor.txt
+/tmp/zizmor/bin/zizmor --min-severity=high .github/
+```
+
+### Nya tystningsdirektiv
+
+CI stoppar nya direktiv som tystar skannrar eller lintare i en PR (`.github/workflows/ci.yml`, jobbet `no-suppressions`). Samma kontroll lokalt mot `origin/main` (ingen träff betyder godkänt):
+
+```sh
+P=$(sed -n "s/.*grep -Ei '\(.*\)' <<<.*/\1/p" .github/workflows/ci.yml)
 git fetch origin
-git diff -U0 origin/main...HEAD -- . ':!.github/workflows/no-suppressions.yml' | grep -Ei "$P" && echo "Fel: nya tystningsdirektiv" || echo "OK"
+git diff -U0 origin/main...HEAD -- . ':!.github/workflows/ci.yml' | grep -Ei "$P" && echo "Fel: nya tystningsdirektiv" || echo "OK"
 ```
 
 ### Skannrar
 
-Repositoryts filer definierar inga säkerhets-, beroende- eller hemlighetsskannrar utöver kontrollerna ovan. Skanning som körs på GitHub är inställningar utanför repositoryt och beskrivs inte här.
+I merge queue kör `.github/workflows/ci.yml` även Zizmor (granskar workflow-filerna, stoppar vid allvarliga fynd) och CodeQL. `.github/workflows/codeql-schedule.yml` kör CodeQL på `main` varje natt. Skanning som körs på GitHub är inställningar utanför repositoryt och beskrivs inte här.
 
 ## Verktygskedja
 
@@ -73,7 +81,7 @@ CI installerar nodejs och npm respektive python3, python3-venv och nodejs från 
 
 - Byggs med Zensical. Konfiguration och navigation ligger i `zensical.toml`.
 - Hela den låsta beroendeuppsättningen ligger i `requirements-docs.txt` med exakt version och hashar för alla paket och installeras med `--require-hashes` i `.venv-docs/`. Blanda den inte med applikationens beroenden.
-- Python och stödet för virtuella miljöer kommer från Ubuntu APT. Zensical är det enda PyPI-undantaget.
+- Python och stödet för virtuella miljöer kommer från Ubuntu APT. Zensical och Zizmor (se `.github/requirements-zizmor.txt`) är de enda PyPI-undantagen.
 - Dokumentationen publiceras till GitHub Pages från `main`.
 - Dokumentationskällorna sammanställs först av `node tools/docs-site.mjs` till `site-docs/`.
 
@@ -83,13 +91,8 @@ CI installerar nodejs och npm respektive python3, python3-venv och nodejs från 
 - `wrangler.jsonc` innehåller Worker-inställningar och platshållare.
 - `package-lock.json` styr Node-beroenden. Använd `npm ci` för reproducerbar installation.
 
-## Versioner, releaser och beroenden
+## Versioner och beroenden
 
-- release-please (`release-type: node`, paket `plainword`) uppdaterar `package.json`, manifestet och `CHANGELOG.md`. Redigera inte `CHANGELOG.md` för hand.
-- `feat:` ger minor, `fix:` ger patch och `!` eller en `BREAKING CHANGE:`-fotnot ger major. Andra typer är `docs`, `test`, `refactor`, `ci` och `chore`.
-- Renovate (`.github/renovate.json`) håller GitHub Actions, npm, Docker, Docker Compose och pip uppdaterade. Renovate mergar minor, patch och digest automatiskt, major mergas för hand. Ändringar i `*.yml`, `*.yaml` och `*.md` kräver teamets godkännande. Säkerhetsuppdateringar öppnas av både Renovate och Dependabot security updates.
+- Commit-typer: `feat`, `fix`, `docs`, `test`, `refactor`, `ci` och `chore`. `!` eller en `BREAKING CHANGE:`-fotnot markerar en brytande ändring.
+- Renovate (`.github/renovate.json`) håller GitHub Actions, npm, Docker, Docker Compose och pip uppdaterade. Alla uppdateringar, även major, mergas automatiskt efter sju dagars karenstid (Docker-digest utan karenstid).
 - `.github/workflows/actions.lock` skapas av `gh actions-lock` och redigeras inte för hand.
-
-## Fynd till issues
-
-`.github/workflows/fynd-till-issues.yml` skapar och uppdaterar dagligen issues av fynd från code scanning, Dependabot och code quality. Issuen har alla detaljer om fyndet, även kodutdrag och rådata, så att det kan åtgärdas utan behörighet till säkerhetsfliken. Repot är publikt, så issuen är det också.

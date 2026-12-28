@@ -176,10 +176,11 @@ Utdatakatalogen måste vara `build` (eller `dist`, `site-docs`, `.wrangler`) i r
 
 | Arbetsflöde | Utlösare | Gör |
 |---|---|---|
-| `ci.yml` | icke-Draft-pull requests mot `main`, utom Markdown- och docs-only-ändringar | Kör npm-tester och täckning, torrkör driftsättning och kontrollerar adresser |
-| `docs.yml` | dokumentations-PR:ar mot `main`; dokumentationspushar till `main` | Bygger dokumentationen med Zensical i en separat Python-miljö och publicerar den på GitHub Pages från `main` |
+| `ci.yml` | merge queue | Kör npm-tester och täckning, torrkör driftsättning, kontrollerar adresser och nya tystningsdirektiv samt kör Zizmor och CodeQL. Vid push till andra brancher än `main` hoppas jobben över |
+| `codeql-schedule.yml` | varje natt | Kör CodeQL på `main` |
+| `docs.yml` | varje natt | Bygger dokumentationen med Zensical i en separat Python-miljö och publicerar den på GitHub Pages från `main` |
 
-Action-versioner och upplösta commit-SHA:er dokumenteras i `.github/workflows/actions.lock`. Körmiljön är `ubuntu-latest` (Ubuntu 26.04), och Node.js, npm och Python kommer från Ubuntu APT utan manuella versionslås; Zensical och dess Python-beroenden låses separat i `requirements-docs.txt`. Merge sker med GitHubs auto-merge och squash; ingen merge-kö används. Alla kontroller och granskningar som repots rulesets kräver måste godkännas.
+Action-versioner och upplösta commit-SHA:er dokumenteras i `.github/workflows/actions.lock`. Körmiljön är `ubuntu-latest` (Ubuntu 26.04), och Node.js, npm och Python kommer från Ubuntu APT utan manuella versionslås; Zensical och dess Python-beroenden låses separat i `requirements-docs.txt`. Merge sker med GitHubs auto-merge och squash via merge queue. Alla kontroller och granskningar som repots rulesets kräver måste godkännas.
 
 ## Sponsorer och stöd för öppen källkod
 
