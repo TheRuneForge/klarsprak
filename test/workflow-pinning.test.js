@@ -38,7 +38,8 @@ test("every workflow action has an exact immutable resolution in actions.lock", 
     const at = ref.lastIndexOf("@");
     assert.ok(at > 0, `${item} has no version`);
     assert.match(ref.slice(at + 1), /^v?\d+\.\d+\.\d+$/, `${item} must use a readable release tag`);
-    const resolution = resolutions.get(ref);
+    // actions.lock nycklar en action i en undermapp på repot: owner/repo@tag.
+    const resolution = resolutions.get(`${ref.slice(0, at).split("/").slice(0, 2).join("/")}${ref.slice(at)}`);
     assert.ok(resolution, `${item} has no exact dependency entry in actions.lock`);
     assert.equal(resolution.ref, ref.slice(at + 1), `${item} lock reference does not match`);
     assert.match(resolution.sha, /^[0-9a-f]{40}$/, `${item} has no valid immutable commit resolution`);
