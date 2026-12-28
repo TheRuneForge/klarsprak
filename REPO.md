@@ -53,12 +53,12 @@ python3 -m venv .venv-docs
 
 ### Nya tystningsdirektiv
 
-CI stoppar nya direktiv som tystar skannrar eller lintare i en PR (`.github/workflows/no-suppressions.yml`). Samma kontroll lokalt mot `origin/main` (ingen träff betyder godkänt):
+CI stoppar nya direktiv som tystar skannrar eller lintare i en PR (`.github/workflows/ci.yml`, jobbet `no-suppressions`). Samma kontroll lokalt mot `origin/main` (ingen träff betyder godkänt):
 
 ```sh
-P=$(sed -n "s/.*grep -Ei '\(.*\)' <<<.*/\1/p" .github/workflows/no-suppressions.yml)
+P=$(sed -n "s/.*grep -Ei '\(.*\)' <<<.*/\1/p" .github/workflows/ci.yml)
 git fetch origin
-git diff -U0 origin/main...HEAD -- . ':!.github/workflows/no-suppressions.yml' | grep -Ei "$P" && echo "Fel: nya tystningsdirektiv" || echo "OK"
+git diff -U0 origin/main...HEAD -- . ':!.github/workflows/ci.yml' | grep -Ei "$P" && echo "Fel: nya tystningsdirektiv" || echo "OK"
 ```
 
 ### Skannrar
