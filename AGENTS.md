@@ -228,13 +228,21 @@ Där ett repository använder Zensical:
 - Python och virtuell miljö-basen ska fortfarande komma från Ubuntu APT.
 - Undantaget gäller endast Zensical. Generalisera det inte till andra paket eller verktyg.
 
+### Zizmor-undantaget
+
+Zizmor är ett uttryckligt undantag från APT-kravet, eftersom paketet inte finns i Ubuntu APT.
+
+- Installera det från PyPI i en isolerad virtuell miljö.
+- Lås det i `.github/requirements-zizmor.txt` med exakt version och hash, och installera med `--require-hashes`.
+- Undantaget gäller endast Zizmor. Generalisera det inte till andra paket eller verktyg.
+
 ## Filer och dokumentation
 
 Dokumentationen är uppdelad efter vem den är till för. Skapa inga andra dokumentationsfiler och lägg inga anteckningar, instruktioner, rapporter eller revisionsposter för agenter i repositoryt.
 
 - **För AI-agenter:** `AGENTS.md` (regler, denna fil) och `REPO.md` (repositoryspecifika detaljer, till exempel lokala kommandon och struktur). `REPO.md` beskriver repositoryt och lägger inte till eller åsidosätter regler i `AGENTS.md`.
 - **För människor och AI-agenter, mest människor:** `SECURITY.md`, `CODE_OF_CONDUCT.md`, `README.md` och `LICENSE`.
-- **`CHANGELOG.md`:** skrivs automatiskt av release-please. Redigera den aldrig för hand. Innehållet styrs av Conventional Commits och PR-titlar.
+- **`CHANGELOG.md`:** historik från tidigare releaser. Redigera den aldrig för hand.
 - **`/docs`:** för människor som vill klona repositoryt och köra koden. Det är inte en plats för agentanteckningar, agentinstruktioner eller annat som inte hör till användning av koden.
 
 ## Språk och kommunikation
