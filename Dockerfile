@@ -1,6 +1,6 @@
 # Self-hosted copy: the Worker runs in wrangler's local runtime and keeps its
 # data in /data. No Cloudflare account is needed.
-# The latest Ubuntu LTS (26.04) by digest; Dependabot moves the digest. Node and npm come
+# The latest Ubuntu LTS (26.04) by digest; Renovate moves the digest. Node and npm come
 # from Ubuntu APT without manual version pins. Ubuntu's Node.js uses system libbrotli1,
 # so install that distro library explicitly to receive Ubuntu's security updates.
 FROM ubuntu:latest@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd
